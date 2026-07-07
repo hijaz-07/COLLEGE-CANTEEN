@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Canteen - Your Orders</title>
+    <style>
+        :root {
+            --bg: #faf3e8;
+            --card-bg: #ffffff;
+            --primary: #e07b3c;
+            --primary-hover: #c9692f;
+            --text: #3e2e23;
+            --text-light: #6b5b4f;
+            --input-bg: #fdf8f3;
+            --input-border: #d9c7b8;
+            --success: #4a9c5b;
+            --danger: #d94a4a;
+            --warning: #f0a865;
+            --shadow-sm: 0 2px 8px rgba(62, 46, 35, 0.06);
+            --shadow-md: 0 8px 30px rgba(62, 46, 35, 0.10);
+            --shadow-lg: 0 20px 50px rgba(62, 46, 35, 0.14);
+            --radius: 14px;
+            --radius-sm: 8px;
+            --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            background-image:
+                radial-gradient(ellipse at 15% 20%, rgba(224, 123, 60, 0.06) 0%, transparent 55%),
+                radial-gradient(ellipse at 85% 75%, rgba(180, 130, 80, 0.05) 0%, transparent 55%),
+                radial-gradient(ellipse at 50% 50%, rgba(200, 160, 100, 0.03) 0%, transparent 70%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .floating-bg {
+            position: fixed; pointer-events: none; z-index: 0; opacity: 0.05;
+            font-size: 60px; animation: floatAround 22s infinite ease-in-out; user-select: none;
+        }
+        .floating-bg:nth-child(1) { top: 5%; left: 3%; font-size: 50px; }
+        .floating-bg:nth-child(2) { top: 75%; left: 90%; font-size: 65px; }
+        .floating-bg:nth-child(3) { top: 10%; left: 80%; font-size: 45px; }
+        .floating-bg:nth-child(4) { top: 85%; left: 8%; font-size: 70px; }
+        .floating-bg:nth-child(5) { top: 40%; left: 95%; font-size: 38px; }
+        .floating-bg:nth-child(6) { top: 60%; left: 2%; font-size: 55px; }
+
+        @keyframes floatAround {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            15% { transform: translate(18px, -25px) rotate(3deg); }
+            30% { transform: translate(-10px, -15px) rotate(-2deg); }
+            45% { transform: translate(-22px, 10px) rotate(4deg); }
+            60% { transform: translate(8px, 28px) rotate(-3deg); }
+            75% { transform: translate(20px, -8px) rotate(2deg); }
+            90% { transform: translate(-14px, 18px) rotate(-1deg); }
+        }
+
+        .orders-wrapper {
+            position: relative; z-index: 1; max-width: 700px; margin: 0 auto;
+        }
+
+        .header {
+            display: flex; justify-content: space-between; align-items: center;
+            background: var(--card-bg); border-radius: var(--radius);
+            padding: 16px 24px; box-shadow: var(--shadow-md); margin-bottom: 24px;
+            flex-wrap: wrap; gap: 12px;
+        }
+        .header .logo-section { display: flex; align-items: center; gap: 10px; }
+        .header .logo-icon {
+            width: 44px; height: 44px; background: linear-gradient(135deg, #fdf3e7, #fce8d5);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: 24px; box-shadow: 0 2px 8px rgba(224, 123, 60, 0.2);
+        }
+        .header h1 { font-size: 1.4rem; font-weight: 700; color: var(--text); letter-spacing: -0.2px; }
+        .header .user-section { display: flex; align-items: center; gap: 12px; }
+        .home-btn {
+            background: none; border: 2px solid #e0c8b0; color: var(--text-light);
+            padding: 8px 16px; border-radius: 20px; font-weight: 600; font-size: 0.85rem;
+            cursor: pointer; transition: all var(--transition); background: var(--card-bg);
+            text-decoration: none;
+        }
+        .home-btn:hover { background: #fce8d5; border-color: var(--primary); color: var(--primary); }
+
+        .card {
+            background: var(--card-bg); border-radius: var(--radius);
+            padding: 24px; box-shadow: var(--shadow-md); margin-bottom: 20px;
+        }
+        .card h2 { font-size: 1.3rem; color: var(--text); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+
+        .order-card {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 14px 16px; background: #fdf8f3; border-radius: var(--radius-sm);
+            margin-bottom: 10px; border: 1px solid #f0e5d8;
+        }
+        .order-card:last-child { margin-bottom: 0; }
+        .order-details {
+            display: flex; flex-direction: column; gap: 4px;
+        }
+        .order-item { font-weight: 700; color: var(--text); }
+        .order-meta { font-size: 0.85rem; color: var(--text-light); }
+
+        .order-right {
+            display: flex; align-items: center; gap: 12px;
+        }
+        .status-badge {
+            padding: 4px 14px; border-radius: 20px; font-weight: 600; font-size: 0.8rem;
+            background: #f0e5d8; color: #8a7a6a;
+        }
+        .status-badge.processing { background: #fff3e0; color: var(--primary); }
+        .status-badge.confirmed { background: #e8f5e9; color: var(--success); }
+        .status-badge.cancelled { background: #fce4e4; color: var(--danger); }
+
+        .cancel-order-btn {
+            padding: 6px 16px; border-radius: 20px; font-weight: 600; font-size: 0.8rem;
+            background: #fff0f0; color: var(--danger); border: 2px solid var(--danger);
+            cursor: pointer; transition: all var(--transition);
+        }
+        .cancel-order-btn:hover {
+            background: var(--danger); color: #fff;
+        }
+        .empty-orders {
+            text-align: center; color: var(--text-light); font-style: italic; padding: 20px;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.4); z-index: 999;
+            display: none; align-items: center; justify-content: center;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-dialog {
+            background: #fff; border-radius: var(--radius); padding: 28px 24px;
+            max-width: 400px; width: 90%; text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+        }
+        .modal-dialog h3 { margin-bottom: 12px; color: var(--text); }
+        .modal-dialog p { color: var(--text-light); margin-bottom: 20px; font-size: 0.95rem; }
+        .modal-actions {
+            display: flex; gap: 12px; justify-content: center;
+        }
+        .btn-cancel, .btn-confirm {
+            padding: 10px 24px; border-radius: 20px; font-weight: 600; border: none;
+            cursor: pointer; transition: all var(--transition);
+        }
+        .btn-cancel { background: #f0e5d8; color: var(--text); }
+        .btn-cancel:hover { background: #e0d0c0; }
+        .btn-confirm { background: var(--danger); color: #fff; }
+        .btn-confirm:hover { background: #c03a3a; }
+
+        .toast {
+            position: fixed; top: 25px; right: 25px; z-index: 1000; background: #fff;
+            border-radius: 10px; padding: 14px 20px; box-shadow: 0 10px 35px rgba(0,0,0,0.18);
+            display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 0.9rem;
+            transform: translateX(120%); transition: transform 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
+            border-left: 4px solid var(--success);
+        }
+        .toast.show { transform: translateX(0); }
+        .toast.error-toast { border-left-color: var(--danger); }
+        .toast .toast-icon { font-size: 1.3rem; }
+
+        @media (max-width: 600px) {
+            .header { flex-direction: column; align-items: flex-start; }
+            .order-card { flex-direction: column; align-items: flex-start; gap: 12px; }
+            .order-right { width: 100%; justify-content: space-between; }
+        }
+    </style>
+</head>
+<body>
+
+    <span class="floating-bg">🍕</span>
+    <span class="floating-bg">🍔</span>
+    <span class="floating-bg">🥗</span>
+    <span class="floating-bg">🍜</span>
+    <span class="floating-bg">🧁</span>
+    <span class="floating-bg">🥤</span>
+
+    <div class="modal-overlay" id="confirmModal">
+        <div class="modal-dialog">
+            <h3>Cancel Order?</h3>
+            <p id="modalOrderInfo">Are you sure you want to cancel this order?</p>
+            <div class="modal-actions">
+                <button class="btn-cancel" id="modalCancelBtn">No, Keep It</button>
+                <button class="btn-confirm" id="modalConfirmBtn">Yes, Cancel Order</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">
+        <span class="toast-icon">✅</span>
+        <span id="toast-msg">Order cancelled.</span>
+    </div>
+
+    <div class="orders-wrapper">
+        <div class="header">
+            <div class="logo-section">
+                <div class="logo-icon">📦</div>
+                <h1>Your Orders</h1>
+            </div>
+            <div class="user-section">
+                <a href="home.html" class="home-btn">← Back to Menu</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>📋 All Orders</h2>
+            <div id="ordersContainer">
+                <div class="empty-orders">No orders yet. Start ordering from the menu! 🍽️</div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getFirestore, collection, query, where, orderBy, getDocs, updateDoc, doc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAJSER-KN3VXu5O13sbQluNtbn-MUg-8TM",
+            authDomain: "college-canteen-3ed69.firebaseapp.com",
+            projectId: "college-canteen-3ed69",
+            storageBucket: "college-canteen-3ed69.firebasestorage.app",
+            messagingSenderId: "435051386267",
+            appId: "1:435051386267:web:e176648989efe55b6f7d3e"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const studentPhone = sessionStorage.getItem('canteen_student_phone');
+        if (!studentPhone) {
+            window.location.href = 'index.html';  // Changed
+        }
+
+        const toast = document.getElementById('toast');
+        const toastMsg = document.getElementById('toast-msg');
+        function showToast(message, isError = false) {
+            clearTimeout(window.toastTimer);
+            toastMsg.textContent = message;
+            toast.querySelector('.toast-icon').textContent = isError ? '❌' : '✅';
+            toast.classList.remove('error-toast');
+            if (isError) toast.classList.add('error-toast');
+            toast.classList.add('show');
+            window.toastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        async function loadOrders() {
+            const container = document.getElementById('ordersContainer');
+            try {
+                const q = query(
+                    collection(db, "orders"),
+                    where("phone", "==", studentPhone),
+                    orderBy("timestamp", "desc")
+                );
+                const snapshot = await getDocs(q);
+                const orders = [];
+                snapshot.forEach(doc => orders.push({ id: doc.id, ...doc.data() }));
+
+                if (orders.length === 0) {
+                    container.innerHTML = '<div class="empty-orders">No orders yet. Start ordering from the menu! 🍽️</div>';
+                    return;
+                }
+
+                container.innerHTML = orders.map(order => {
+                    const status = order.status || 'Processing';
+                    let statusClass = status === 'Processing' ? 'processing' : (status === 'Confirmed' ? 'confirmed' : 'cancelled');
+                    return `
+                        <div class="order-card" data-id="${order.id}">
+                            <div class="order-details">
+                                <span class="order-item">${order.item} (x${order.quantity})</span>
+                                <span class="order-meta">
+                                    ${order.studentName} · ${order.branch} · ${order.phone}<br>
+                                    ₹${order.totalPrice} · ${new Date(order.timestamp).toLocaleString()}
+                                </span>
+                            </div>
+                            <div class="order-right">
+                                <span class="status-badge ${statusClass}">${status}</span>
+                                ${order.status !== 'Cancelled' ? `<button class="cancel-order-btn" data-id="${order.id}">Cancel Order</button>` : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                document.querySelectorAll('.cancel-order-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const orderId = e.currentTarget.dataset.id;
+                        openCancelModal(orderId);
+                    });
+                });
+            } catch (error) {
+                console.error(error);
+                container.innerHTML = '<div class="empty-orders">Failed to load orders.</div>';
+            }
+        }
+
+        // Cancel modal
+        const modal = document.getElementById('confirmModal');
+        const modalInfo = document.getElementById('modalOrderInfo');
+        const modalCancelBtn = document.getElementById('modalCancelBtn');
+        const modalConfirmBtn = document.getElementById('modalConfirmBtn');
+        let pendingOrderId = null;
+
+        function openCancelModal(orderId) {
+            pendingOrderId = orderId;
+            modalInfo.textContent = 'Are you sure you want to cancel this order?';
+            modal.classList.add('active');
+        }
+        function closeModal() { modal.classList.remove('active'); pendingOrderId = null; }
+        modalCancelBtn.addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+        modalConfirmBtn.addEventListener('click', async () => {
+            if (!pendingOrderId) return;
+            try {
+                await updateDoc(doc(db, "orders", pendingOrderId), { status: "Cancelled" });
+                showToast('Order cancelled.');
+                loadOrders();
+            } catch (error) {
+                showToast('Failed to cancel order.', true);
+            } finally {
+                closeModal();
+            }
+        });
+
+        loadOrders();
+    </script>
+</body>
+</html>

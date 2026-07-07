@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Canteen - Home</title>
+    <style>
+        :root {
+            --bg: #faf3e8;
+            --card-bg: #ffffff;
+            --primary: #e07b3c;
+            --primary-hover: #c9692f;
+            --text: #3e2e23;
+            --text-light: #6b5b4f;
+            --input-bg: #fdf8f3;
+            --input-border: #d9c7b8;
+            --success: #4a9c5b;
+            --danger: #d94a4a;
+            --shadow-sm: 0 2px 8px rgba(62, 46, 35, 0.06);
+            --shadow-md: 0 8px 30px rgba(62, 46, 35, 0.10);
+            --shadow-lg: 0 20px 50px rgba(62, 46, 35, 0.14);
+            --radius: 14px;
+            --radius-sm: 8px;
+            --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            background-image:
+                radial-gradient(ellipse at 15% 20%, rgba(224, 123, 60, 0.06) 0%, transparent 55%),
+                radial-gradient(ellipse at 85% 75%, rgba(180, 130, 80, 0.05) 0%, transparent 55%),
+                radial-gradient(ellipse at 50% 50%, rgba(200, 160, 100, 0.03) 0%, transparent 70%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .floating-bg {
+            position: fixed; pointer-events: none; z-index: 0; opacity: 0.05;
+            font-size: 60px; animation: floatAround 22s infinite ease-in-out; user-select: none;
+        }
+        .floating-bg:nth-child(1) { top: 5%; left: 3%; font-size: 50px; }
+        .floating-bg:nth-child(2) { top: 75%; left: 90%; font-size: 65px; }
+        .floating-bg:nth-child(3) { top: 10%; left: 80%; font-size: 45px; }
+        .floating-bg:nth-child(4) { top: 85%; left: 8%; font-size: 70px; }
+        .floating-bg:nth-child(5) { top: 40%; left: 95%; font-size: 38px; }
+        .floating-bg:nth-child(6) { top: 60%; left: 2%; font-size: 55px; }
+
+        @keyframes floatAround {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            15% { transform: translate(18px, -25px) rotate(3deg); }
+            30% { transform: translate(-10px, -15px) rotate(-2deg); }
+            45% { transform: translate(-22px, 10px) rotate(4deg); }
+            60% { transform: translate(8px, 28px) rotate(-3deg); }
+            75% { transform: translate(20px, -8px) rotate(2deg); }
+            90% { transform: translate(-14px, 18px) rotate(-1deg); }
+        }
+
+        .home-container {
+            position: relative; z-index: 1; max-width: 800px; margin: 0 auto;
+        }
+
+        .header {
+            display: flex; justify-content: space-between; align-items: center;
+            background: var(--card-bg); border-radius: var(--radius);
+            padding: 16px 24px; box-shadow: var(--shadow-md); margin-bottom: 24px;
+            flex-wrap: wrap; gap: 12px;
+        }
+        .header .logo-section { display: flex; align-items: center; gap: 10px; }
+        .header .logo-icon {
+            width: 44px; height: 44px; background: linear-gradient(135deg, #fdf3e7, #fce8d5);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: 24px; box-shadow: 0 2px 8px rgba(224, 123, 60, 0.2);
+        }
+        .header h1 { font-size: 1.4rem; font-weight: 700; color: var(--text); letter-spacing: -0.2px; }
+        .header .user-section { display: flex; align-items: center; gap: 12px; }
+        .logout-btn,
+        .orders-btn {
+            background: none; border: 2px solid #e0c8b0; color: var(--text-light);
+            padding: 8px 16px; border-radius: 20px; font-weight: 600; font-size: 0.85rem;
+            cursor: pointer; transition: all var(--transition); background: var(--card-bg);
+            text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+        }
+        .logout-btn:hover,
+        .orders-btn:hover {
+            background: #fce8d5; border-color: var(--primary); color: var(--primary);
+        }
+        .orders-btn { border-color: var(--primary); color: var(--primary); background: #fdf3e7; }
+        .orders-btn:hover { background: var(--primary); color: #fff; }
+
+        .card {
+            background: var(--card-bg); border-radius: var(--radius);
+            padding: 24px; box-shadow: var(--shadow-md); margin-bottom: 20px;
+        }
+        .card h2 { font-size: 1.3rem; color: var(--text); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+
+        .menu-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px;
+        }
+        .menu-item {
+            background: #fdf8f3; border: 2px solid #f0e5d8; border-radius: var(--radius-sm);
+            padding: 16px; text-align: center; transition: all var(--transition);
+            display: flex; flex-direction: column; justify-content: space-between; min-height: 160px;
+        }
+        .menu-item:hover {
+            border-color: var(--primary); box-shadow: 0 4px 14px rgba(224, 123, 60, 0.12);
+            transform: translateY(-2px);
+        }
+        .menu-item .emoji { font-size: 32px; margin-bottom: 8px; }
+        .menu-item .item-name { font-weight: 700; color: var(--text); margin-bottom: 4px; }
+        .menu-item .item-price { font-size: 0.9rem; color: var(--primary); font-weight: 600; }
+        .menu-item .order-btn {
+            margin-top: 8px; background: var(--primary); color: #fff; border: none;
+            padding: 8px 14px; border-radius: 20px; font-weight: 600; font-size: 0.85rem;
+            cursor: pointer; transition: background var(--transition);
+        }
+        .menu-item .order-btn:hover { background: var(--primary-hover); }
+
+        .toast {
+            position: fixed; top: 25px; right: 25px; z-index: 1000; background: #fff;
+            border-radius: 10px; padding: 14px 20px; box-shadow: 0 10px 35px rgba(0,0,0,0.18);
+            display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 0.9rem;
+            transform: translateX(120%); transition: transform 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
+            border-left: 4px solid var(--success);
+        }
+        .toast.show { transform: translateX(0); }
+        .toast .toast-icon { font-size: 1.3rem; }
+
+        @media (max-width: 600px) {
+            .header { flex-direction: column; align-items: flex-start; }
+            .menu-grid { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <span class="floating-bg">🍕</span>
+    <span class="floating-bg">🍔</span>
+    <span class="floating-bg">🥗</span>
+    <span class="floating-bg">🍜</span>
+    <span class="floating-bg">🧁</span>
+    <span class="floating-bg">🥤</span>
+
+    <div class="toast" id="toast">
+        <span class="toast-icon">✅</span>
+        <span id="toast-msg">Order placed!</span>
+    </div>
+
+    <div class="home-container">
+        <div class="header">
+            <div class="logo-section">
+                <div class="logo-icon">🍽️</div>
+                <h1>College Canteen</h1>
+            </div>
+            <div class="user-section">
+                <a href="orders.html" class="orders-btn">📦 Your Orders</a>
+                <button class="logout-btn" id="logoutBtn">Logout</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>📋 Today's Menu</h2>
+            <div class="menu-grid" id="menuGrid">
+                <!-- Menu items dynamically loaded -->
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAJSER-KN3VXu5O13sbQluNtbn-MUg-8TM",
+            authDomain: "college-canteen-3ed69.firebaseapp.com",
+            projectId: "college-canteen-3ed69",
+            storageBucket: "college-canteen-3ed69.firebasestorage.app",
+            messagingSenderId: "435051386267",
+            appId: "1:435051386267:web:e176648989efe55b6f7d3e"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Check login via session phone
+        const studentPhone = sessionStorage.getItem('canteen_student_phone');
+        if (!studentPhone) {
+            window.location.href = 'index.html';  // Changed from login.html
+        }
+
+        // Logout
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            sessionStorage.removeItem('canteen_student_phone');
+            window.location.href = 'index.html';  // Changed
+        });
+
+        // Load menu from Firestore
+        async function loadMenu() {
+            const menuGrid = document.getElementById('menuGrid');
+            try {
+                const snapshot = await getDocs(collection(db, "menu"));
+                const menu = [];
+                snapshot.forEach(doc => menu.push(doc.data()));
+                const availableItems = menu.filter(item => item.available !== false);
+                if (availableItems.length === 0) {
+                    menuGrid.innerHTML = '<p style="text-align:center;color:var(--text-light);">No items available right now.</p>';
+                    return;
+                }
+                menuGrid.innerHTML = availableItems.map(item => `
+                    <div class="menu-item">
+                        <div>
+                            <div class="emoji">${item.emoji || '🍽️'}</div>
+                            <div class="item-name">${item.name}</div>
+                            <div class="item-price">₹${item.price}</div>
+                        </div>
+                        <button class="order-btn" data-item="${item.name}" data-price="${item.price}">Order</button>
+                    </div>
+                `).join('');
+
+                document.querySelectorAll('.order-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const item = btn.dataset.item;
+                        const price = btn.dataset.price;
+                        window.location.href = `order.html?item=${encodeURIComponent(item)}&price=${price}`;
+                    });
+                });
+            } catch (error) {
+                console.error(error);
+                menuGrid.innerHTML = '<p style="text-align:center;color:var(--text-light);">Failed to load menu.</p>';
+            }
+        }
+
+        loadMenu();
+    </script>
+</body>
+</html>

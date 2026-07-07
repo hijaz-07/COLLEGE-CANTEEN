@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Canteen - Admin Dashboard</title>
+    <style>
+        :root {
+            --bg: #faf3e8;
+            --card-bg: #ffffff;
+            --primary: #e07b3c;
+            --primary-hover: #c9692f;
+            --text: #3e2e23;
+            --text-light: #6b5b4f;
+            --input-bg: #fdf8f3;
+            --input-border: #d9c7b8;
+            --input-focus: #e07b3c;
+            --error: #d94a4a;
+            --success: #4a9c5b;
+            --shadow-sm: 0 2px 8px rgba(62, 46, 35, 0.06);
+            --shadow-md: 0 8px 30px rgba(62, 46, 35, 0.10);
+            --shadow-lg: 0 20px 50px rgba(62, 46, 35, 0.14);
+            --radius: 14px;
+            --radius-sm: 8px;
+            --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            background-image:
+                radial-gradient(ellipse at 15% 20%, rgba(224, 123, 60, 0.06) 0%, transparent 55%),
+                radial-gradient(ellipse at 85% 75%, rgba(180, 130, 80, 0.05) 0%, transparent 55%),
+                radial-gradient(ellipse at 50% 50%, rgba(200, 160, 100, 0.03) 0%, transparent 70%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .floating-bg {
+            position: fixed; pointer-events: none; z-index: 0; opacity: 0.04;
+            font-size: 60px; animation: floatAround 22s infinite ease-in-out; user-select: none;
+        }
+        .floating-bg:nth-child(1) { top: 5%; left: 3%; font-size: 50px; }
+        .floating-bg:nth-child(2) { top: 75%; left: 90%; font-size: 65px; }
+        .floating-bg:nth-child(3) { top: 10%; left: 80%; font-size: 45px; }
+        .floating-bg:nth-child(4) { top: 85%; left: 8%; font-size: 70px; }
+        .floating-bg:nth-child(5) { top: 40%; left: 95%; font-size: 38px; }
+        .floating-bg:nth-child(6) { top: 60%; left: 2%; font-size: 55px; }
+
+        @keyframes floatAround {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            15% { transform: translate(18px, -25px) rotate(3deg); }
+            30% { transform: translate(-10px, -15px) rotate(-2deg); }
+            45% { transform: translate(-22px, 10px) rotate(4deg); }
+            60% { transform: translate(8px, 28px) rotate(-3deg); }
+            75% { transform: translate(20px, -8px) rotate(2deg); }
+            90% { transform: translate(-14px, 18px) rotate(-1deg); }
+        }
+
+        .dashboard-container {
+            position: relative; z-index: 1; max-width: 1000px; margin: 0 auto;
+        }
+
+        .header {
+            display: flex; justify-content: space-between; align-items: center;
+            background: var(--card-bg); border-radius: var(--radius);
+            padding: 16px 24px; box-shadow: var(--shadow-md); margin-bottom: 24px;
+            flex-wrap: wrap; gap: 12px;
+        }
+        .header .logo-section { display: flex; align-items: center; gap: 10px; }
+        .header .logo-icon {
+            width: 44px; height: 44px; background: linear-gradient(135deg, #fdf3e7, #fce8d5);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: 24px; box-shadow: 0 2px 8px rgba(224, 123, 60, 0.2);
+        }
+        .header h1 { font-size: 1.4rem; font-weight: 700; color: var(--text); letter-spacing: -0.2px; }
+        .logout-btn {
+            background: none; border: 2px solid #e0c8b0; color: var(--text-light);
+            padding: 8px 16px; border-radius: 20px; font-weight: 600; font-size: 0.85rem;
+            cursor: pointer; transition: all var(--transition); background: var(--card-bg);
+        }
+        .logout-btn:hover { background: #fce8d5; border-color: var(--primary); color: var(--primary); }
+
+        .card {
+            background: var(--card-bg); border-radius: var(--radius);
+            padding: 24px; box-shadow: var(--shadow-md); margin-bottom: 20px;
+        }
+        .card-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 16px; flex-wrap: wrap; gap: 10px;
+        }
+        .card-header h2 { font-size: 1.3rem; color: var(--text); display: flex; align-items: center; gap: 8px; margin: 0; }
+        .download-btn {
+            background: var(--success); color: #fff; border: none; font-weight: 600;
+            font-size: 0.85rem; padding: 8px 16px; border-radius: 20px;
+            cursor: pointer; transition: background var(--transition);
+        }
+        .download-btn:hover { background: #3d854d; }
+
+        .table-container { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 700px; }
+        th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid #f0e5d8; }
+        th { font-weight: 700; color: var(--text); background: #fdf8f3; }
+        .status-select {
+            padding: 4px 8px; border-radius: 12px; border: 1px solid var(--input-border);
+            background: var(--input-bg); font-size: 0.8rem; font-weight: 600; color: var(--text);
+        }
+        .update-btn {
+            padding: 4px 12px; border-radius: 12px; font-size: 0.75rem; font-weight: 600;
+            background: var(--primary); color: #fff; border: none; cursor: pointer;
+            margin-left: 4px; transition: background var(--transition);
+        }
+        .update-btn:hover { background: var(--primary-hover); }
+        .cancel-order-btn {
+            padding: 4px 12px; border-radius: 12px; font-size: 0.75rem; font-weight: 600;
+            background: #fff0f0; color: var(--error); border: 1px solid var(--error);
+            cursor: pointer; margin-left: 4px; transition: all var(--transition);
+        }
+        .cancel-order-btn:hover { background: var(--error); color: #fff; }
+        .empty-message { text-align: center; color: var(--text-light); font-style: italic; padding: 16px; }
+
+        /* Menu grid */
+        .menu-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px;
+            margin-bottom: 20px;
+        }
+        .menu-item-card {
+            background: #fdf8f3; border: 1px solid #f0e5d8; border-radius: var(--radius-sm);
+            padding: 14px; display: flex; flex-direction: column; gap: 8px;
+        }
+        .menu-item-card .item-name { font-weight: 700; color: var(--text); }
+        .menu-item-card .item-price { color: var(--primary); font-weight: 600; }
+        .menu-actions { display: flex; gap: 8px; margin-top: 4px; }
+        .edit-btn, .delete-btn {
+            padding: 4px 12px; border-radius: 12px; font-size: 0.75rem; font-weight: 600;
+            border: 1px solid; cursor: pointer; background: transparent;
+        }
+        .edit-btn { border-color: var(--primary); color: var(--primary); }
+        .edit-btn:hover { background: var(--primary); color: #fff; }
+        .delete-btn { border-color: var(--error); color: var(--error); }
+        .delete-btn:hover { background: var(--error); color: #fff; }
+
+        /* Add item form */
+        .add-item-section {
+            border-top: 2px solid #f0e5d8; padding-top: 20px; margin-top: 10px;
+        }
+        .form-row {
+            display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end;
+            margin-bottom: 12px;
+        }
+        .form-row input {
+            padding: 10px 14px; border-radius: var(--radius-sm);
+            border: 2px solid var(--input-border); background: var(--input-bg);
+            font-size: 0.9rem; font-family: inherit; flex: 1; min-width: 120px;
+        }
+        .form-row input:focus { border-color: var(--input-focus); outline: none; box-shadow: 0 0 0 4px rgba(224, 123, 60, 0.06); }
+        .add-btn {
+            background: var(--primary); color: #fff; border: none; font-weight: 700;
+            font-size: 0.9rem; padding: 10px 24px; border-radius: var(--radius-sm);
+            cursor: pointer; transition: background var(--transition); white-space: nowrap;
+            box-shadow: 0 4px 14px rgba(224, 123, 60, 0.3);
+        }
+        .add-btn:hover { background: var(--primary-hover); transform: translateY(-1px); }
+
+        /* Emoji picker */
+        .emoji-picker {
+            display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 16px;
+            background: #fdf8f3; padding: 12px; border-radius: var(--radius-sm);
+            border: 2px solid var(--input-border);
+        }
+        .emoji-option {
+            font-size: 28px; cursor: pointer; padding: 4px; border-radius: 8px;
+            transition: background 0.15s, transform 0.15s; user-select: none;
+            line-height: 1; background: transparent;
+        }
+        .emoji-option:hover { background: var(--primary); transform: scale(1.2); }
+        .selected-emoji-display { font-size: 32px; margin-left: 8px; vertical-align: middle; }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.4); z-index: 999;
+            display: none; align-items: center; justify-content: center;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-dialog {
+            background: #fff; border-radius: var(--radius); padding: 28px 24px;
+            max-width: 420px; width: 90%; text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+        }
+        .modal-dialog h3 { margin-bottom: 12px; color: var(--text); }
+        .modal-dialog p { color: var(--text-light); margin-bottom: 20px; font-size: 0.95rem; }
+
+        .edit-modal-body {
+            text-align: left; margin-bottom: 20px;
+        }
+        .edit-modal-body .form-group { margin-bottom: 14px; }
+        .edit-modal-body label { display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 6px; color: var(--text); }
+        .edit-modal-body input {
+            width: 100%; padding: 10px 12px; border-radius: var(--radius-sm);
+            border: 2px solid var(--input-border); background: var(--input-bg);
+            font-size: 0.9rem; font-family: inherit;
+        }
+        .edit-modal-body input:focus { border-color: var(--input-focus); outline: none; }
+        .edit-emoji-row { display: flex; align-items: center; gap: 10px; }
+        .edit-emoji-row input { flex: 1; }
+        .edit-emoji-row .selected-emoji-display { font-size: 32px; }
+
+        .modal-actions { display: flex; gap: 12px; justify-content: center; }
+        .btn-cancel, .btn-confirm, .btn-save {
+            padding: 10px 24px; border-radius: 20px; font-weight: 600; border: none;
+            cursor: pointer; transition: all var(--transition);
+        }
+        .btn-cancel { background: #f0e5d8; color: var(--text); }
+        .btn-cancel:hover { background: #e0d0c0; }
+        .btn-confirm { background: var(--error); color: #fff; }
+        .btn-confirm:hover { background: #c03a3a; }
+        .btn-save { background: var(--primary); color: #fff; }
+        .btn-save:hover { background: var(--primary-hover); }
+
+        .toast {
+            position: fixed; top: 25px; right: 25px; z-index: 1000; background: #fff;
+            border-radius: 10px; padding: 14px 20px; box-shadow: 0 10px 35px rgba(0,0,0,0.18);
+            display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 0.9rem;
+            transform: translateX(120%); transition: transform 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
+            border-left: 4px solid var(--success);
+        }
+        .toast.show { transform: translateX(0); }
+        .toast.error-toast { border-left-color: var(--error); }
+        .toast .toast-icon { font-size: 1.3rem; }
+
+        @media (max-width: 700px) {
+            .form-row { flex-direction: column; }
+            .form-row input { width: 100%; }
+            .card-header { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+
+    <span class="floating-bg">🍕</span>
+    <span class="floating-bg">🍔</span>
+    <span class="floating-bg">🥗</span>
+    <span class="floating-bg">🍜</span>
+    <span class="floating-bg">🧁</span>
+    <span class="floating-bg">🥤</span>
+
+    <!-- Cancel order modal -->
+    <div class="modal-overlay" id="confirmModal">
+        <div class="modal-dialog">
+            <h3>Cancel Order?</h3>
+            <p id="modalOrderInfo">Are you sure you want to cancel this order?</p>
+            <div class="modal-actions">
+                <button class="btn-cancel" id="modalCancelBtn">No, Keep It</button>
+                <button class="btn-confirm" id="modalConfirmBtn">Yes, Cancel Order</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit menu item modal -->
+    <div class="modal-overlay" id="editMenuModal">
+        <div class="modal-dialog">
+            <h3>Edit Menu Item</h3>
+            <div class="edit-modal-body">
+                <div class="form-group">
+                    <label for="editItemName">Item Name</label>
+                    <input type="text" id="editItemName" placeholder="Item name">
+                </div>
+                <div class="form-group">
+                    <label for="editItemPrice">Price (₹)</label>
+                    <input type="number" id="editItemPrice" placeholder="Price" min="1">
+                </div>
+                <div class="form-group">
+                    <label>Emoji</label>
+                    <div class="edit-emoji-row">
+                        <input type="text" id="editItemEmoji" placeholder="Select or type emoji" maxlength="2">
+                        <span class="selected-emoji-display" id="editEmojiDisplay"></span>
+                    </div>
+                    <div class="emoji-picker" id="editEmojiPicker"></div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-cancel" id="editModalCancel">Cancel</button>
+                <button class="btn-save" id="editModalSave">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">
+        <span class="toast-icon">✅</span>
+        <span id="toast-msg">Order updated!</span>
+    </div>
+
+    <div class="dashboard-container">
+        <div class="header">
+            <div class="logo-section">
+                <div class="logo-icon">🍽️</div>
+                <h1>Admin Dashboard</h1>
+            </div>
+            <button class="logout-btn" id="logoutBtn">Logout</button>
+        </div>
+
+        <!-- Orders Management -->
+        <div class="card">
+            <div class="card-header">
+                <h2>📦 Orders Management</h2>
+                <button class="download-btn" id="downloadOrdersBtn">⬇️ Download CSV</button>
+            </div>
+            <div id="ordersContainer">
+                <div class="empty-message">No orders found.</div>
+            </div>
+        </div>
+
+        <!-- Menu Management -->
+        <div class="card">
+            <h2>📋 Menu Management</h2>
+            <div class="menu-grid" id="menuContainer"></div>
+
+            <div class="add-item-section">
+                <h3 style="margin-bottom: 12px; color: var(--text);">➕ Add New Item</h3>
+                <div class="form-row">
+                    <input type="text" id="newItemName" placeholder="Item name (e.g. Chicken Biryani)">
+                    <input type="number" id="newItemPrice" placeholder="Price (₹)" min="1">
+                    <div style="display: flex; align-items: center; gap: 8px; flex: 1; min-width: 180px;">
+                        <input type="text" id="newItemEmoji" placeholder="Emoji" maxlength="2" style="width: 70px; flex: 0 0 auto;">
+                        <span class="selected-emoji-display" id="selectedEmojiDisplay"></span>
+                    </div>
+                    <button class="add-btn" id="addItemBtn">Add Item</button>
+                </div>
+                <div class="emoji-picker" id="emojiPicker"></div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+        import { getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAJSER-KN3VXu5O13sbQluNtbn-MUg-8TM",
+            authDomain: "college-canteen-3ed69.firebaseapp.com",
+            projectId: "college-canteen-3ed69",
+            storageBucket: "college-canteen-3ed69.firebasestorage.app",
+            messagingSenderId: "435051386267",
+            appId: "1:435051386267:web:e176648989efe55b6f7d3e"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Toast
+        const toast = document.getElementById('toast');
+        const toastMsg = document.getElementById('toast-msg');
+        function showToast(message, isError = false) {
+            clearTimeout(window.toastTimer);
+            toastMsg.textContent = message;
+            toast.querySelector('.toast-icon').textContent = isError ? '❌' : '✅';
+            toast.classList.toggle('error-toast', isError);
+            toast.classList.add('show');
+            window.toastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // Check admin auth (must have email)
+        onAuthStateChanged(auth, (user) => {
+            if (!user || !user.email) {
+                window.location.href = 'admin-login.html';
+            } else {
+                loadOrders();
+                loadMenu();
+            }
+        });
+
+        // Logout
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            await signOut(auth);
+            window.location.href = 'admin-login.html';
+        });
+
+        // ----- Orders (Firestore) -----
+        async function loadOrders() {
+            const container = document.getElementById('ordersContainer');
+            try {
+                const q = query(collection(db, "orders"), orderBy("timestamp", "desc"));
+                const snapshot = await getDocs(q);
+                const orders = [];
+                snapshot.forEach(doc => orders.push({ id: doc.id, ...doc.data() }));
+
+                if (orders.length === 0) {
+                    container.innerHTML = '<div class="empty-message">No orders found.</div>';
+                    return;
+                }
+
+                const statusOptions = ['Processing', 'Confirmed', 'Cancelled'];
+                let html = `<div class="table-container"><table><thead><tr>
+                    <th>#</th><th>Student</th><th>Phone</th><th>Branch</th><th>Item</th>
+                    <th>Qty</th><th>Total</th><th>Status</th><th>Time</th><th>Actions</th>
+                </tr></thead><tbody>`;
+
+                orders.forEach((order, index) => {
+                    const currentStatus = statusOptions.includes(order.status) ? order.status : 'Processing';
+                    html += `<tr data-id="${order.id}">
+                        <td>${index + 1}</td>
+                        <td>${order.studentName}</td>
+                        <td>${order.phone}</td>
+                        <td>${order.branch}</td>
+                        <td>${order.item}</td>
+                        <td>${order.quantity}</td>
+                        <td>₹${order.totalPrice}</td>
+                        <td>
+                            <select class="status-select" data-id="${order.id}">
+                                ${statusOptions.map(s => `<option value="${s}" ${s === currentStatus ? 'selected' : ''}>${s}</option>`).join('')}
+                            </select>
+                        </td>
+                        <td>${new Date(order.timestamp).toLocaleString()}</td>
+                        <td>
+                            <button class="update-btn" data-id="${order.id}">Update</button>
+                            <button class="cancel-order-btn" data-id="${order.id}">Cancel</button>
+                        </td>
+                    </tr>`;
+                });
+                html += '</tbody></table></div>';
+                container.innerHTML = html;
+
+                // Event listeners
+                document.querySelectorAll('.update-btn').forEach(btn => {
+                    btn.addEventListener('click', async (e) => {
+                        const id = e.currentTarget.dataset.id;
+                        const select = document.querySelector(`.status-select[data-id="${id}"]`);
+                        const newStatus = select.value;
+                        try {
+                            await updateDoc(doc(db, "orders", id), { status: newStatus });
+                            showToast('Status updated.');
+                            loadOrders();
+                        } catch (error) {
+                            showToast('Update failed.', true);
+                        }
+                    });
+                });
+
+                document.querySelectorAll('.cancel-order-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const id = e.currentTarget.dataset.id;
+                        openCancelModal(id);
+                    });
+                });
+            } catch (error) {
+                console.error(error);
+                container.innerHTML = '<div class="empty-message">Failed to load orders.</div>';
+            }
+        }
+
+        // Cancel modal
+        const modal = document.getElementById('confirmModal');
+        const modalInfo = document.getElementById('modalOrderInfo');
+        const modalCancelBtn = document.getElementById('modalCancelBtn');
+        const modalConfirmBtn = document.getElementById('modalConfirmBtn');
+        let pendingOrderId = null;
+
+        function openCancelModal(id) {
+            pendingOrderId = id;
+            modalInfo.textContent = `Are you sure you want to cancel this order?`;
+            modal.classList.add('active');
+        }
+        function closeCancelModal() { modal.classList.remove('active'); pendingOrderId = null; }
+        modalCancelBtn.addEventListener('click', closeCancelModal);
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeCancelModal(); });
+
+        modalConfirmBtn.addEventListener('click', async () => {
+            if (!pendingOrderId) return;
+            try {
+                await deleteDoc(doc(db, "orders", pendingOrderId));
+                showToast('Order cancelled and removed.');
+                loadOrders();
+            } catch (error) {
+                showToast('Failed to cancel order.', true);
+            } finally {
+                closeCancelModal();
+            }
+        });
+
+        // CSV Download (from Firestore)
+        document.getElementById('downloadOrdersBtn').addEventListener('click', async () => {
+            const q = query(collection(db, "orders"), orderBy("timestamp", "desc"));
+            const snapshot = await getDocs(q);
+            const orders = [];
+            snapshot.forEach(doc => orders.push(doc.data()));
+
+            if (orders.length === 0) {
+                showToast('No orders to download.', true);
+                return;
+            }
+
+            const headers = ['#', 'Student', 'Phone', 'Branch', 'Item', 'Qty', 'Total (₹)', 'Status', 'Time'];
+            const rows = orders.map((order, i) => [
+                i + 1,
+                order.studentName,
+                order.phone,
+                order.branch,
+                order.item,
+                order.quantity,
+                order.totalPrice,
+                order.status || 'Processing',
+                new Date(order.timestamp).toLocaleString()
+            ]);
+
+            let csvContent = headers.join(',') + '\n';
+            rows.forEach(row => {
+                csvContent += row.map(f => `"${String(f).replace(/"/g, '""')}"`).join(',') + '\n';
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `canteen_orders_${new Date().toISOString().slice(0,10)}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('Orders downloaded.');
+        });
+
+        // ----- Menu Management (Firestore) -----
+        const foodEmojis = ['🍛', '🍗', '🥩', '🍚', '🍔', '🍕', '🥗', '🍜', '🧁', '🥤', '🥪', '🍝', '🍟', '🌮', '🍩', '☕'];
+
+        async function loadMenu() {
+            const container = document.getElementById('menuContainer');
+            try {
+                const snapshot = await getDocs(collection(db, "menu"));
+                const menu = [];
+                snapshot.forEach(doc => menu.push({ id: doc.id, ...doc.data() }));
+
+                container.innerHTML = menu.map(item => `
+                    <div class="menu-item-card" data-id="${item.id}">
+                        <div>
+                            <span class="item-name">${item.emoji || ''} ${item.name}</span>
+                            <div class="item-price">₹${item.price} ${item.available === false ? '(Out of stock)' : ''}</div>
+                        </div>
+                        <div class="menu-actions">
+                            <button class="edit-btn" data-id="${item.id}">Edit</button>
+                            <button class="delete-btn" data-id="${item.id}">Delete</button>
+                        </div>
+                    </div>
+                `).join('');
+
+                document.querySelectorAll('.edit-btn').forEach(btn => btn.addEventListener('click', (e) => openEditModal(e.currentTarget.dataset.id)));
+                document.querySelectorAll('.delete-btn').forEach(btn => btn.addEventListener('click', async (e) => {
+                    if (confirm('Delete this item?')) {
+                        await deleteDoc(doc(db, "menu", e.currentTarget.dataset.id));
+                        loadMenu();
+                        showToast('Item deleted.');
+                    }
+                }));
+            } catch (error) {
+                console.error(error);
+                container.innerHTML = '<p class="empty-message">Failed to load menu.</p>';
+            }
+        }
+
+        // Add item
+        document.getElementById('addItemBtn').addEventListener('click', async () => {
+            const name = document.getElementById('newItemName').value.trim();
+            const price = parseFloat(document.getElementById('newItemPrice').value);
+            const emoji = document.getElementById('newItemEmoji').value.trim() || '🍽️';
+            if (!name || isNaN(price) || price <= 0) {
+                showToast('Please fill valid name and price.', true);
+                return;
+            }
+            await addDoc(collection(db, "menu"), { name, price, emoji, available: true });
+            document.getElementById('newItemName').value = '';
+            document.getElementById('newItemPrice').value = '';
+            document.getElementById('newItemEmoji').value = '';
+            document.getElementById('selectedEmojiDisplay').textContent = '';
+            loadMenu();
+            showToast(`"${name}" added.`);
+        });
+
+        // Emoji picker for add form
+        const addEmojiInput = document.getElementById('newItemEmoji');
+        const addEmojiDisplay = document.getElementById('selectedEmojiDisplay');
+        const addEmojiPicker = document.getElementById('emojiPicker');
+        addEmojiPicker.innerHTML = foodEmojis.map(e => `<span class="emoji-option" data-emoji="${e}">${e}</span>`).join('');
+        addEmojiPicker.addEventListener('click', (e) => {
+            if (e.target.classList.contains('emoji-option')) {
+                const emoji = e.target.dataset.emoji;
+                addEmojiInput.value = emoji;
+                addEmojiDisplay.textContent = emoji;
+            }
+        });
+        addEmojiInput.addEventListener('input', () => { addEmojiDisplay.textContent = addEmojiInput.value.trim(); });
+
+        // Edit modal logic
+        const editModal = document.getElementById('editMenuModal');
+        const editName = document.getElementById('editItemName');
+        const editPrice = document.getElementById('editItemPrice');
+        const editEmoji = document.getElementById('editItemEmoji');
+        const editEmojiDisplay = document.getElementById('editEmojiDisplay');
+        const editEmojiPicker = document.getElementById('editEmojiPicker');
+        let currentEditId = null;
+
+        editEmojiPicker.innerHTML = foodEmojis.map(e => `<span class="emoji-option" data-emoji="${e}">${e}</span>`).join('');
+        editEmojiPicker.addEventListener('click', (e) => {
+            if (e.target.classList.contains('emoji-option')) {
+                const emoji = e.target.dataset.emoji;
+                editEmoji.value = emoji;
+                editEmojiDisplay.textContent = emoji;
+            }
+        });
+        editEmoji.addEventListener('input', () => { editEmojiDisplay.textContent = editEmoji.value.trim(); });
+
+        async function openEditModal(id) {
+            const docSnap = await getDoc(doc(db, "menu", id));
+            if (!docSnap.exists()) return;
+            const item = docSnap.data();
+            currentEditId = id;
+            editName.value = item.name;
+            editPrice.value = item.price;
+            editEmoji.value = item.emoji || '';
+            editEmojiDisplay.textContent = item.emoji || '';
+            editModal.classList.add('active');
+        }
+
+        document.getElementById('editModalCancel').addEventListener('click', () => editModal.classList.remove('active'));
+        document.getElementById('editModalSave').addEventListener('click', async () => {
+            const name = editName.value.trim();
+            const price = parseFloat(editPrice.value);
+            const emoji = editEmoji.value.trim() || '🍽️';
+            if (!name || isNaN(price) || price <= 0) {
+                showToast('Invalid input.', true);
+                return;
+            }
+            await updateDoc(doc(db, "menu", currentEditId), { name, price, emoji });
+            editModal.classList.remove('active');
+            loadMenu();
+            showToast('Item updated.');
+        });
+
+        // Close edit modal on overlay click
+        editModal.addEventListener('click', (e) => { if (e.target === editModal) editModal.classList.remove('active'); });
+    </script>
+</body>
+</html>

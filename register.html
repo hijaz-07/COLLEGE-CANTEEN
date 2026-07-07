@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Canteen - Create Account</title>
+    <style>
+        :root {
+            --bg: #faf3e8;
+            --card-bg: #ffffff;
+            --primary: #e07b3c;
+            --primary-hover: #c9692f;
+            --text: #3e2e23;
+            --text-light: #6b5b4f;
+            --input-bg: #fdf8f3;
+            --input-border: #d9c7b8;
+            --input-focus: #e07b3c;
+            --error: #d94a4a;
+            --success: #4a9c5b;
+            --shadow-sm: 0 2px 8px rgba(62, 46, 35, 0.06);
+            --shadow-md: 0 8px 30px rgba(62, 46, 35, 0.10);
+            --shadow-lg: 0 20px 50px rgba(62, 46, 35, 0.14);
+            --radius: 14px;
+            --radius-sm: 8px;
+            --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            background-image:
+                radial-gradient(ellipse at 15% 20%, rgba(224, 123, 60, 0.06) 0%, transparent 55%),
+                radial-gradient(ellipse at 85% 75%, rgba(180, 130, 80, 0.05) 0%, transparent 55%),
+                radial-gradient(ellipse at 50% 50%, rgba(200, 160, 100, 0.03) 0%, transparent 70%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .floating-bg {
+            position: fixed; pointer-events: none; z-index: 0; opacity: 0.07;
+            font-size: 60px; animation: floatAround 20s infinite ease-in-out; user-select: none;
+        }
+        .floating-bg:nth-child(1) { top: 8%; left: 5%; animation-delay: 0s; font-size: 55px; }
+        .floating-bg:nth-child(2) { top: 70%; left: 88%; animation-delay: -5s; font-size: 70px; }
+        .floating-bg:nth-child(3) { top: 15%; left: 78%; animation-delay: -10s; font-size: 48px; }
+        .floating-bg:nth-child(4) { top: 80%; left: 10%; animation-delay: -15s; font-size: 64px; }
+        .floating-bg:nth-child(5) { top: 45%; left: 92%; animation-delay: -7s; font-size: 38px; }
+        .floating-bg:nth-child(6) { top: 55%; left: 3%; animation-delay: -12s; font-size: 50px; }
+
+        @keyframes floatAround {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            15% { transform: translate(18px, -25px) rotate(3deg); }
+            30% { transform: translate(-10px, -15px) rotate(-2deg); }
+            45% { transform: translate(-22px, 10px) rotate(4deg); }
+            60% { transform: translate(8px, 28px) rotate(-3deg); }
+            75% { transform: translate(20px, -8px) rotate(2deg); }
+            90% { transform: translate(-14px, 18px) rotate(-1deg); }
+        }
+
+        .register-wrapper {
+            position: relative; z-index: 1; width: 100%; max-width: 480px;
+        }
+
+        .register-card {
+            background: var(--card-bg); border-radius: var(--radius);
+            box-shadow: var(--shadow-lg); padding: 36px 32px 32px;
+            position: relative; overflow: hidden;
+        }
+
+        .register-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 5px;
+            background: linear-gradient(90deg, #e07b3c, #f0a865, #e07b3c);
+            border-radius: var(--radius) var(--radius) 0 0;
+        }
+
+        .register-header { text-align: center; margin-bottom: 26px; }
+        .logo-icon {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 64px; height: 64px; background: linear-gradient(135deg, #fdf3e7, #fce8d5);
+            border-radius: 50%; font-size: 34px; margin-bottom: 14px;
+            box-shadow: 0 4px 14px rgba(224, 123, 60, 0.18); transition: transform var(--transition);
+        }
+        .logo-icon:hover { transform: scale(1.07) rotate(-5deg); }
+        .register-header h1 { font-size: 1.7rem; color: var(--text); font-weight: 700; letter-spacing: -0.3px; margin: 0 0 4px; }
+        .register-header .subtitle { font-size: 0.9rem; color: var(--text-light); font-weight: 400; }
+
+        .form-group { margin-bottom: 16px; position: relative; }
+        .form-group label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--text); margin-bottom: 6px; letter-spacing: 0.2px; }
+        .input-wrapper { position: relative; display: flex; align-items: center; }
+        .input-wrapper .input-icon { position: absolute; left: 14px; font-size: 1.1rem; color: #b8a494; pointer-events: none; transition: color var(--transition); z-index: 2; }
+        .input-wrapper input,
+        .input-wrapper select {
+            width: 100%; padding: 12px 14px 12px 42px; font-size: 0.95rem; font-family: inherit;
+            border: 2px solid var(--input-border); border-radius: var(--radius-sm);
+            background: var(--input-bg); color: var(--text); transition: all var(--transition);
+            outline: none; letter-spacing: 0.2px; appearance: none;
+        }
+        .input-wrapper select {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="%23b8a494" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>');
+            background-repeat: no-repeat; background-position: right 14px center; background-size: 14px;
+            padding-right: 36px;
+        }
+        .input-wrapper input:focus,
+        .input-wrapper select:focus {
+            border-color: var(--input-focus); background: #fff;
+            box-shadow: 0 0 0 5px rgba(224, 123, 60, 0.07);
+        }
+        .input-wrapper:focus-within .input-icon { color: var(--primary); }
+
+        .phone-row { display: flex; gap: 8px; align-items: flex-start; }
+        .phone-row .input-wrapper { flex: 1; }
+        .send-otp-btn {
+            white-space: nowrap; padding: 12px 16px; font-size: 0.85rem; font-weight: 600;
+            background: #fdf3e7; color: var(--primary); border: 2px solid var(--primary);
+            border-radius: var(--radius-sm); cursor: pointer; transition: all var(--transition);
+            height: 48px; line-height: 1.2;
+        }
+        .send-otp-btn:hover:not(:disabled) { background: var(--primary); color: #fff; }
+        .send-otp-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .otp-group { margin-top: 8px; display: none; }
+        .otp-group.visible { display: block; }
+        .otp-row { display: flex; gap: 8px; align-items: flex-start; }
+        .otp-row .input-wrapper { flex: 1; }
+        .verify-otp-btn {
+            white-space: nowrap; padding: 12px 16px; font-size: 0.85rem; font-weight: 600;
+            background: #4a9c5b; color: #fff; border: none; border-radius: var(--radius-sm);
+            cursor: pointer; transition: all var(--transition); height: 48px;
+        }
+        .verify-otp-btn:hover:not(:disabled) { background: #3d854d; }
+        .verify-otp-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .phone-verified-badge {
+            display: inline-flex; align-items: center; gap: 4px; color: var(--success);
+            font-weight: 600; font-size: 0.8rem; margin-left: 8px;
+        }
+
+        .other-branch-group { margin-top: 8px; display: none; }
+        .other-branch-group.visible { display: block; }
+
+        .error-message {
+            font-size: 0.78rem; color: var(--error); margin-top: 5px;
+            display: none; align-items: center; gap: 5px; animation: shakeIn 0.35s ease;
+        }
+        .error-message.show { display: flex; }
+
+        @keyframes shakeIn {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-6px); }
+            40% { transform: translateX(6px); }
+            60% { transform: translateX(-4px); }
+            80% { transform: translateX(3px); }
+        }
+
+        .btn-register {
+            width: 100%; padding: 14px; font-size: 1rem; font-weight: 700; font-family: inherit;
+            letter-spacing: 0.3px; background: linear-gradient(135deg, #e07b3c, #d4692a);
+            color: #fff; border: none; border-radius: var(--radius-sm); cursor: pointer;
+            transition: all var(--transition); box-shadow: 0 4px 16px rgba(224, 123, 60, 0.3);
+            margin-top: 6px; position: relative; overflow: hidden;
+        }
+        .btn-register:hover:not(:disabled) {
+            background: linear-gradient(135deg, #d4692a, #c05a1f);
+            box-shadow: 0 6px 22px rgba(224, 123, 60, 0.4); transform: translateY(-1px);
+        }
+        .btn-register:active:not(:disabled) { transform: translateY(1px) scale(0.98); }
+        .btn-register:disabled { opacity: 0.65; cursor: not-allowed; }
+        .btn-register .spinner {
+            display: none; width: 20px; height: 20px; border: 2.5px solid rgba(255,255,255,0.35);
+            border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite;
+            margin-right: 8px;
+        }
+        .btn-register.loading .spinner { display: inline-block; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .login-prompt { text-align: center; font-size: 0.88rem; color: var(--text-light); margin-top: 22px; }
+        .login-prompt a { color: var(--primary); text-decoration: none; font-weight: 700; transition: color var(--transition); }
+        .login-prompt a:hover { color: var(--primary-hover); text-decoration: underline; text-underline-offset: 3px; }
+
+        .toast {
+            position: fixed; top: 25px; right: 25px; z-index: 1000; background: #fff;
+            border-radius: 10px; padding: 14px 20px; box-shadow: 0 10px 35px rgba(0,0,0,0.18);
+            display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 0.9rem;
+            transform: translateX(120%); transition: transform 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
+            border-left: 4px solid var(--success);
+        }
+        .toast.show { transform: translateX(0); }
+        .toast.error-toast { border-left-color: var(--error); }
+        .toast .toast-icon { font-size: 1.3rem; }
+
+        @media (max-width: 500px) {
+            .register-card { padding: 28px 20px 24px; }
+            .register-header h1 { font-size: 1.4rem; }
+            .logo-icon { width: 52px; height: 52px; font-size: 28px; }
+            .phone-row, .otp-row { flex-direction: column; }
+            .send-otp-btn, .verify-otp-btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <span class="floating-bg">🍕</span>
+    <span class="floating-bg">🍔</span>
+    <span class="floating-bg">🥗</span>
+    <span class="floating-bg">🍜</span>
+    <span class="floating-bg">🧁</span>
+    <span class="floating-bg">🥤</span>
+
+    <div class="toast" id="toast">
+        <span class="toast-icon">✅</span>
+        <span id="toast-msg">Account created!</span>
+    </div>
+
+    <div class="register-wrapper">
+        <div class="register-card">
+            <div class="register-header">
+                <div class="logo-icon">🍽️</div>
+                <h1>College Canteen</h1>
+                <p class="subtitle">Create your student account</p>
+            </div>
+
+            <form id="registerForm" novalidate>
+                <!-- Full Name -->
+                <div class="form-group">
+                    <label for="fullName">Full Name</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">📛</span>
+                        <input type="text" id="fullName" placeholder="e.g. Alex Johnson" autocomplete="name" required>
+                        <span class="error-message" id="nameError">⚠️ <span>Full name is required.</span></span>
+                    </div>
+                </div>
+
+                <!-- Phone with dummy OTP -->
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <div class="phone-row">
+                        <div class="input-wrapper">
+                            <span class="input-icon">📱</span>
+                            <input type="tel" id="phone" placeholder="10-digit number" autocomplete="tel" required>
+                        </div>
+                        <button type="button" class="send-otp-btn" id="sendOtpBtn">Send OTP</button>
+                    </div>
+                    <span class="error-message" id="phoneError">⚠️ <span>Enter a valid 10-digit number.</span></span>
+                    <span class="phone-verified-badge" id="phoneVerifiedBadge" style="display:none;">✅ Mobile verified</span>
+
+                    <div class="otp-group" id="otpGroup">
+                        <div class="otp-row" style="margin-top:8px;">
+                            <div class="input-wrapper">
+                                <span class="input-icon">🔢</span>
+                                <input type="text" id="otpInput" placeholder="Enter 6-digit OTP" maxlength="6" inputmode="numeric">
+                            </div>
+                            <button type="button" class="verify-otp-btn" id="verifyOtpBtn">Verify OTP</button>
+                        </div>
+                        <span class="error-message" id="otpError">⚠️ <span id="otpErrorText">Invalid OTP.</span></span>
+                    </div>
+                </div>
+
+                <!-- Branch with Other -->
+                <div class="form-group">
+                    <label for="branch">Branch</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">🏛️</span>
+                        <select id="branch" required>
+                            <option value="" disabled selected>Select your branch</option>
+                            <option value="CSE">CSE</option>
+                            <option value="ECE">ECE</option>
+                            <option value="ME">ME</option>
+                            <option value="EE">EE</option>
+                            <option value="CE">CE</option>
+                            <option value="IT">IT</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <span class="error-message" id="branchError">⚠️ <span>Please select a branch.</span></span>
+                    <div class="other-branch-group" id="otherBranchGroup">
+                        <div class="input-wrapper" style="margin-top:8px;">
+                            <span class="input-icon">✏️</span>
+                            <input type="text" id="otherBranch" placeholder="Specify your branch" autocomplete="off">
+                        </div>
+                        <span class="error-message" id="otherBranchError">⚠️ <span>Please specify your branch.</span></span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-register" id="registerBtn" disabled>
+                    <span class="spinner"></span>
+                    <span class="btn-text">Create Account</span>
+                </button>
+            </form>
+
+            <div class="login-prompt">
+                Already have an account? <a href="index.html">Sign In</a>  <!-- Updated -->
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAJSER-KN3VXu5O13sbQluNtbn-MUg-8TM",
+            authDomain: "college-canteen-3ed69.firebaseapp.com",
+            projectId: "college-canteen-3ed69",
+            storageBucket: "college-canteen-3ed69.firebasestorage.app",
+            messagingSenderId: "435051386267",
+            appId: "1:435051386267:web:e176648989efe55b6f7d3e"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const DUMMY_OTP = "123456";
+        let phoneVerified = false;
+
+        const form = document.getElementById('registerForm');
+        const fullName = document.getElementById('fullName');
+        const phoneInput = document.getElementById('phone');
+        const branchSelect = document.getElementById('branch');
+        const otherBranchGroup = document.getElementById('otherBranchGroup');
+        const otherBranchInput = document.getElementById('otherBranch');
+        const sendOtpBtn = document.getElementById('sendOtpBtn');
+        const otpGroup = document.getElementById('otpGroup');
+        const otpInput = document.getElementById('otpInput');
+        const verifyOtpBtn = document.getElementById('verifyOtpBtn');
+        const phoneVerifiedBadge = document.getElementById('phoneVerifiedBadge');
+        const registerBtn = document.getElementById('registerBtn');
+        const toast = document.getElementById('toast');
+        const toastMsg = document.getElementById('toast-msg');
+
+        function showToast(message, isError = false) {
+            clearTimeout(window.toastTimer);
+            toastMsg.textContent = message;
+            toast.querySelector('.toast-icon').textContent = isError ? '❌' : '✅';
+            toast.classList.remove('error-toast');
+            if (isError) toast.classList.add('error-toast');
+            toast.classList.add('show');
+            window.toastTimer = setTimeout(() => toast.classList.remove('show'), 3500);
+        }
+
+        function updateRegisterButton() {
+            const nameFilled = fullName.value.trim() !== '';
+            const branchValid = branchSelect.value === 'Other' ? otherBranchInput.value.trim() !== '' : branchSelect.value !== '';
+            const phoneValid = /^\d{10}$/.test(phoneInput.value.trim());
+            registerBtn.disabled = !(phoneVerified && nameFilled && branchValid && phoneValid);
+        }
+
+        // Branch "Other" logic
+        branchSelect.addEventListener('change', () => {
+            if (branchSelect.value === 'Other') {
+                otherBranchGroup.classList.add('visible');
+                otherBranchInput.required = true;
+            } else {
+                otherBranchGroup.classList.remove('visible');
+                otherBranchInput.required = false;
+                document.getElementById('otherBranchError').classList.remove('show');
+            }
+            updateRegisterButton();
+        });
+
+        otherBranchInput.addEventListener('input', updateRegisterButton);
+
+        // Dummy OTP flow
+        sendOtpBtn.addEventListener('click', () => {
+            const phoneVal = phoneInput.value.trim();
+            if (!/^\d{10}$/.test(phoneVal)) {
+                document.getElementById('phoneError').classList.add('show');
+                return;
+            }
+            document.getElementById('phoneError').classList.remove('show');
+            otpGroup.classList.add('visible');
+            otpInput.value = '';
+            phoneVerified = false;
+            phoneVerifiedBadge.style.display = 'none';
+            updateRegisterButton();
+            showToast('Demo OTP: 123456 (sent to your phone)');
+            sendOtpBtn.textContent = 'Resend OTP';
+        });
+
+        verifyOtpBtn.addEventListener('click', () => {
+            if (otpInput.value.trim() === DUMMY_OTP) {
+                phoneVerified = true;
+                document.getElementById('otpError').classList.remove('show');
+                phoneVerifiedBadge.style.display = 'inline-flex';
+                showToast('Mobile verified! ✅');
+                updateRegisterButton();
+            } else {
+                document.getElementById('otpError').classList.add('show');
+                phoneVerified = false;
+                phoneVerifiedBadge.style.display = 'none';
+                updateRegisterButton();
+            }
+        });
+
+        // Reset if phone changes
+        phoneInput.addEventListener('input', () => {
+            if (phoneVerified) {
+                phoneVerified = false;
+                phoneVerifiedBadge.style.display = 'none';
+                otpGroup.classList.remove('visible');
+                updateRegisterButton();
+            }
+        });
+
+        // Form submit
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            // Validate
+            let valid = true;
+            if (!fullName.value.trim()) {
+                document.getElementById('nameError').classList.add('show');
+                valid = false;
+            }
+            if (!/^\d{10}$/.test(phoneInput.value.trim())) {
+                document.getElementById('phoneError').classList.add('show');
+                valid = false;
+            }
+            if (!phoneVerified) {
+                showToast('Please verify your phone first.', true);
+                valid = false;
+            }
+            if (!branchSelect.value) {
+                document.getElementById('branchError').classList.add('show');
+                valid = false;
+            } else if (branchSelect.value === 'Other' && !otherBranchInput.value.trim()) {
+                document.getElementById('otherBranchError').classList.add('show');
+                valid = false;
+            }
+            if (!valid) return;
+
+            const phone = phoneInput.value.trim();
+            registerBtn.disabled = true;
+            registerBtn.classList.add('loading');
+            document.querySelector('#registerBtn .btn-text').textContent = 'Checking...';
+
+            try {
+                // Check if phone already registered
+                const docRef = doc(db, "students", phone);
+                const docSnap = await getDoc(docRef);
+                if (docSnap.exists()) {
+                    showToast('This phone number is already registered. Please log in.', true);
+                    registerBtn.disabled = false;
+                    registerBtn.classList.remove('loading');
+                    document.querySelector('#registerBtn .btn-text').textContent = 'Create Account';
+                    return;
+                }
+
+                // Proceed with registration
+                document.querySelector('#registerBtn .btn-text').textContent = 'Creating account...';
+                const finalBranch = branchSelect.value === 'Other' ? otherBranchInput.value.trim() : branchSelect.value;
+                const studentData = {
+                    name: fullName.value.trim(),
+                    phone: phone,
+                    branch: finalBranch,
+                    createdAt: new Date().toISOString()
+                };
+
+                await setDoc(docRef, studentData);
+                sessionStorage.setItem('canteen_student_phone', phone);
+                showToast('Account created! 🎉', false);
+                setTimeout(() => {
+                    window.location.href = 'home.html';
+                }, 1500);
+            } catch (error) {
+                showToast('Registration failed.', true);
+                registerBtn.disabled = false;
+                registerBtn.classList.remove('loading');
+                document.querySelector('#registerBtn .btn-text').textContent = 'Create Account';
+            }
+        });
+
+        updateRegisterButton();
+    </script>
+</body>
+</html>
